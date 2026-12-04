@@ -66,7 +66,7 @@ build-light: front-light
 
 # 三平台安装包（产物在 light/build/，与完整版 build/ 隔离）
 desktop-light: front-light
-	$(MYGO) build light -platform windows/amd64,linux/amd64,darwin/universal -o build
+	$(MYGO) build -platform windows/amd64,linux/amd64,darwin/universal -o build light
 	sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
 	VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
 	tar -czf "light/build/Twitter Read Play Light.app.tar.gz" -C light/build/darwin-universal "Twitter Read Play Light.app"
@@ -74,7 +74,7 @@ desktop-light: front-light
 
 # 只在 Mac 上打 .app + dmg
 desktop-light-mac: front-light
-	$(MYGO) build light -platform darwin/universal -o build
+	$(MYGO) build -platform darwin/universal -o build light
 	VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
 
 # 一次产出三平台（任意一台机器即可交叉编译；dmg 用 genisoimage 生成）

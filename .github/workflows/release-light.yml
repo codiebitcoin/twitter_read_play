@@ -45,7 +45,7 @@ jobs:
           sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"${{ inputs.version }}\"/" light/mygo.json
           grep '"version"' light/mygo.json
       - name: Build light Windows package
-        run: go tool mygo build light -platform windows/amd64 -o build
+        run: go tool mygo build -platform windows/amd64 -o build light
       - uses: actions/upload-artifact@v6
         with:
           name: light-windows
@@ -79,7 +79,7 @@ jobs:
           sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"${{ inputs.version }}\"/" light/mygo.json
           grep '"version"' light/mygo.json
       - name: Build light Linux packages
-        run: go tool mygo build light -platform linux/amd64 -o build
+        run: go tool mygo build -platform linux/amd64 -o build light
       - name: Build AppImage
         run: sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
       - uses: actions/upload-artifact@v6
@@ -118,7 +118,7 @@ jobs:
           grep '"version"' light/mygo.json
       - name: Build light macOS app and dmg
         run: |
-          go tool mygo build light -platform darwin/universal -o build
+          go tool mygo build -platform darwin/universal -o build light
           VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
           tar -czf "light/build/Twitter Read Play Light.app.tar.gz" -C light/build/darwin-universal "Twitter Read Play Light.app"
       - uses: actions/upload-artifact@v6
