@@ -55,6 +55,17 @@ func NewPlayer(machines *machine.Manager) *Player {
 
 // Play 从最新一条开始按列表顺序播放（调用方保证列表已按时间倒序）。
 func (p *Player) Play(tweets []model.Tweet, machineID string) {
+	p.PlayFrom(tweets, machineID, 0)
+}
+
+// PlayFrom 从列表第 start 条开始播放并继续往后播（点击列表任意一条时使用）。
+func (p *Player) PlayFrom(tweets []model.Tweet, machineID string, start int) {
+	if len(tweets) == 0 {
+		return
+	}
+	if start < 0 || start >= len(tweets) {
+		start = 0
+	}
 	p.Stop()
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -67,11 +78,11 @@ func (p *Player) Play(tweets []model.Tweet, machineID string) {
 	p.cancel = cancel
 	p.tweets = list
 	p.status = statusPlaying
-	p.index = 0
+	p.index = start
 	p.errMsg = ""
 	p.mu.Unlock()
 
-	go p.run(ctx, gen, list, machineID)
+	go p.run(ctx, gen, list, machineID, start)
 }
 
 // Stop 取消当前播放（正在朗读的那条也会尽力让设备停下）。
@@ -89,8 +100,8 @@ func (p *Player) Stop() {
 	}
 }
 
-func (p *Player) run(ctx context.Context, gen int, tweets []model.Tweet, machineID string) {
-	for i := range tweets {
+func (p *Player) run(ctx context.Context, gen int, tweets []model.Tweet, machineID string, start int) {
+	for i := start; i < len(tweets); i++ {
 		if ctx.Err() != nil {
 			p.finish(gen, statusStopped, "")
 			return

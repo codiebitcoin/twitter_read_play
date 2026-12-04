@@ -150,7 +150,10 @@ a { color: var(--accent); }
 .tweets li {
   display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
   padding: 11px 12px; border-radius: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.55;
+  cursor: pointer;
 }
+.tweets li:active { background: rgba(255, 255, 255, 0.12); }
+.tweets li:focus-visible { outline: 2px solid rgba(226, 61, 74, 0.55); outline-offset: 1px; }
 .tweets li .n { color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; font-size: 12px; padding-top: 2px; }
 .tweets li .txt { white-space: pre-wrap; word-break: break-word; }
 .tweets li:hover { background: var(--hover); }

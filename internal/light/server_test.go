@@ -168,6 +168,17 @@ func TestStartWithoutMachineFails(t *testing.T) {
 	}
 }
 
+func TestPlayOneRequiresFetchedTweets(t *testing.T) {
+	s := newTestServer(t)
+	rec := do(s, http.MethodPost, "/api/light/play-one", `{"index":1}`, true)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("play-one status = %d: %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "推文") {
+		t.Fatalf("expected tweets error, got %s", rec.Body.String())
+	}
+}
+
 func TestSortTweetsNewestFirst(t *testing.T) {
 	in := []model.Tweet{
 		{ID: "100"}, {ID: "1000"}, {ID: "99"},

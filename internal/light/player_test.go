@@ -56,6 +56,37 @@ func TestPlayerPlaysInOrder(t *testing.T) {
 	}
 }
 
+func TestPlayerPlayFrom(t *testing.T) {
+	p := &Player{status: statusIdle, index: -1}
+	var mu sync.Mutex
+	var got []string
+	p.playFn = func(ctx context.Context, machineID, text string) error {
+		mu.Lock()
+		got = append(got, text)
+		mu.Unlock()
+		return nil
+	}
+	tweets := []model.Tweet{
+		{ID: "3", Text: "newest"},
+		{ID: "2", Text: "middle"},
+		{ID: "1", Text: "oldest"},
+	}
+	p.PlayFrom(tweets, "m1", 1)
+	waitStatus(t, p, statusDone, 5*time.Second)
+
+	mu.Lock()
+	defer mu.Unlock()
+	want := []string{"middle", "oldest"}
+	if len(got) != len(want) {
+		t.Fatalf("played %d items, want %d (%v)", len(got), len(want), got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("played[%d] = %q, want %q", i, got[i], want[i])
+		}
+	}
+}
+
 func TestPlayerStop(t *testing.T) {
 	p := &Player{status: statusIdle, index: -1}
 	started := make(chan struct{})

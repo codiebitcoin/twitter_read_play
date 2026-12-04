@@ -78,6 +78,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/light/login/close", s.closeLogin)
 	mux.HandleFunc("POST /api/light/start", s.start)
 	mux.HandleFunc("POST /api/light/stop", s.stop)
+	// 点列表里任意一条：从该条开始播（后续继续往后播）
+	mux.HandleFunc("POST /api/light/play-one", s.playOne)
 
 	mux.HandleFunc("GET /api/light/machines", s.listMachines)
 	mux.HandleFunc("GET /api/light/machines/scan", s.scanMachines)
@@ -366,6 +368,33 @@ func (s *Server) start(w http.ResponseWriter, r *http.Request) {
 func (s *Server) stop(w http.ResponseWriter, r *http.Request) {
 	s.player.Stop()
 	s.json(w, map[string]bool{"ok": true})
+}
+
+// playOne 点击列表任意一条：从该条开始播放（并继续往后播），不重新抓取。
+func (s *Server) playOne(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Index int `json:"index"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		s.fail(w, http.StatusBadRequest, err)
+		return
+	}
+	tweets := s.player.Tweets()
+	if len(tweets) == 0 {
+		s.fail(w, http.StatusBadRequest, errors.New("还没有读取推文，请先开始播报"))
+		return
+	}
+	if req.Index < 0 || req.Index >= len(tweets) {
+		s.fail(w, http.StatusBadRequest, errors.New("推文序号无效"))
+		return
+	}
+	mc := s.singleMachine()
+	if mc == nil || mc.Creds == nil {
+		s.fail(w, http.StatusBadRequest, errors.New("还没有匹配设备，请先连接 Codie"))
+		return
+	}
+	s.player.PlayFrom(tweets, mc.ID, req.Index)
+	s.json(w, map[string]any{"ok": true, "index": req.Index})
 }
 
 // sortTweetsNewestFirst 最新 → 最旧：X 的雪花 ID 长度优先、同长度按字符串倒序。

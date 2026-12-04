@@ -13,6 +13,7 @@ export default function App() {
   const [handle, setHandle] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [actErr, setActErr] = useState('');
   const [devOpen, setDevOpen] = useState(false);
   const inited = useRef(false);
   const loginAt = useRef(0);
@@ -157,6 +158,19 @@ export default function App() {
     loadState();
   };
 
+  // 点列表任意一条：从这条开始播，后面继续往下播。
+  const playIndex = async (i) => {
+    setActErr('');
+    try {
+      await post('/api/light/play-one', { index: i });
+      setState((s) =>
+        s ? { ...s, player: { ...s.player, status: 'playing', index: i, error: '' } } : s,
+      );
+    } catch (e) {
+      setActErr(e.message);
+    }
+  };
+
   const changeLang = (code) => {
     setLang(code);
     setLangCode(code);
@@ -197,6 +211,8 @@ export default function App() {
             onReplay={start}
             onRefresh={start}
             onBack={backHome}
+            onPlayIndex={playIndex}
+            actionError={actErr}
           />
         ) : (
           <section className="card hero">
@@ -283,7 +299,7 @@ export default function App() {
   );
 }
 
-function PlayerView({ handle, x, machine, player, tweets, current, activeRef, onStop, onReplay, onRefresh, onBack }) {
+function PlayerView({ handle, x, machine, player, tweets, current, activeRef, onStop, onReplay, onRefresh, onBack, onPlayIndex, actionError }) {
   const total = player.total || tweets.length;
   const playing = player.status === 'playing';
   const progress = total > 0 ? Math.round(((Math.min(player.index, total - 1) + 1) / total) * 100) : 0;
@@ -319,6 +335,7 @@ function PlayerView({ handle, x, machine, player, tweets, current, activeRef, on
         {player.status === 'error' && player.error ? (
           <div className="error">{player.error}</div>
         ) : null}
+        {actionError ? <div className="error">{actionError}</div> : null}
         <div className="row">
           <button className="btn" onClick={playing ? onStop : onReplay}>
             {playing ? t('stop') : t('replay')}
@@ -337,7 +354,21 @@ function PlayerView({ handle, x, machine, player, tweets, current, activeRef, on
           {tweets.map((tw, i) => {
             const cls = i === player.index && playing ? 'on' : i < player.index || player.status === 'done' ? 'done' : '';
             return (
-              <li key={tw.id || i} className={cls} ref={i === player.index ? activeRef : null}>
+              <li
+                key={tw.id || i}
+                className={cls}
+                ref={i === player.index ? activeRef : null}
+                role="button"
+                tabIndex={0}
+                title={t('playThis')}
+                onClick={() => onPlayIndex(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onPlayIndex(i);
+                  }
+                }}
+              >
                 <span className="n">{i + 1}</span>
                 <span className="txt">
                   {tw.text}
