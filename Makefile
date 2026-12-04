@@ -67,7 +67,7 @@ build-light: front-light
 # 三平台安装包（产物在 light/build/，与完整版 build/ 隔离）
 desktop-light: front-light
 	$(MYGO) build -platform windows/amd64,linux/amd64,darwin/universal -o build light
-	sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
+	APP_NAME="Twitter Read Play Light" APP_SLUG=twitter-read-play-light APP_ARGS="" APP_COMMENT="Twitter 推文按最新到最旧逐条播报到 Codie 设备（轻量版）" sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
 	VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
 	tar -czf "light/build/Twitter Read Play Light.app.tar.gz" -C light/build/darwin-universal "Twitter Read Play Light.app"
 	@echo "轻量版产物见 light/build/"

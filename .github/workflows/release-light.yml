@@ -81,7 +81,7 @@ jobs:
       - name: Build light Linux packages
         run: go tool mygo build -platform linux/amd64 -o build light
       - name: Build AppImage
-        run: sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
+        run: APP_NAME="Twitter Read Play Light" APP_SLUG=twitter-read-play-light APP_ARGS="" APP_COMMENT="Twitter 推文按最新到最旧逐条播报到 Codie 设备（轻量版）" sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
       - uses: actions/upload-artifact@v6
         with:
           name: light-linux
