@@ -11,6 +11,11 @@
 node_modules/
 front/dist/*
 !front/dist/.gitkeep
+light/front/dist/*
+!light/front/dist/.gitkeep
+
+# 轻量版产物
+/light/build/
 
 # 本地产物与临时文件
 *.json.tmp

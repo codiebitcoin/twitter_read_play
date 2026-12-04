@@ -1,0 +1,13 @@
+{
+  "name": "Twitter Read Play Light",
+  "slug": "twitter-read-play-light",
+  "identifier": "io.github.codiebitcoin.twitter-read-play-light",
+  "version": "0.1.0",
+  "main": ".",
+  "out": "build",
+  "linux": {
+    "maintainer": "codiebitcoin",
+    "comment": "Twitter 推文按最新到最旧逐条播报到 Codie 设备（轻量版）",
+    "categories": ["Network", "Utility"]
+  }
+}

@@ -1,0 +1,132 @@
+name: Release Light
+
+# 轻量版（twitter-read-play-light）安装包：只能手动触发，默认不参与 tag 发版。
+# 产物作为 workflow artifact 上传，不发 GitHub Release、不推镜像。
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'light/mygo.json 的版本号（留空则用仓库里的值）'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-light-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------- Windows
+  windows:
+    name: Light (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: light/front/package-lock.json
+      - name: Build light frontend
+        working-directory: light/front
+        run: |
+          npm ci
+          npm run build
+      - name: Set version
+        if: ${{ inputs.version != '' }}
+        shell: bash
+        run: |
+          sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"${{ inputs.version }}\"/" light/mygo.json
+          grep '"version"' light/mygo.json
+      - name: Build light Windows package
+        run: go tool mygo build light -platform windows/amd64 -o build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: light-windows
+          path: light/build/windows-amd64/*.exe
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ Linux
+  linux:
+    name: Light (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: light/front/package-lock.json
+      - name: Build light frontend
+        working-directory: light/front
+        run: |
+          npm ci
+          npm run build
+      - name: Set version
+        if: ${{ inputs.version != '' }}
+        run: |
+          sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"${{ inputs.version }}\"/" light/mygo.json
+          grep '"version"' light/mygo.json
+      - name: Build light Linux packages
+        run: go tool mygo build light -platform linux/amd64 -o build
+      - name: Build AppImage
+        run: sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
+      - uses: actions/upload-artifact@v6
+        with:
+          name: light-linux
+          path: |
+            light/build/linux-amd64/*
+            light/build/*.AppImage
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ macOS
+  macos:
+    name: Light (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: light/front/package-lock.json
+      - name: Build light frontend
+        working-directory: light/front
+        run: |
+          npm ci
+          npm run build
+      - name: Set version
+        if: ${{ inputs.version != '' }}
+        run: |
+          sed -i '' "s/\"version\": *\"[^\"]*\"/\"version\": \"${{ inputs.version }}\"/" light/mygo.json
+          grep '"version"' light/mygo.json
+      - name: Build light macOS app and dmg
+        run: |
+          go tool mygo build light -platform darwin/universal -o build
+          VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
+          tar -czf "light/build/Twitter Read Play Light.app.tar.gz" -C light/build/darwin-universal "Twitter Read Play Light.app"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: light-macos
+          path: |
+            light/build/darwin-universal/*.dmg
+            light/build/darwin-universal/*.app.tar.gz
+            light/build/Twitter Read Play Light.dmg
+            light/build/Twitter Read Play Light.app.tar.gz
+          if-no-files-found: warn

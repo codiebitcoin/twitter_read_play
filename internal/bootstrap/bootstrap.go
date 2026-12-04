@@ -197,11 +197,11 @@ func Build(opt Options) (http.Handler, func(), error) {
 		Machines: mm, Roles: rm, Watches: wm, Store: st, Upstreams: um, Live: lcm, Static: opt.Static,
 		Channels: cm, Adapters: reg, Mode: mode, Browser: bm,
 		EnvAuthUser: os.Getenv("AUTH_USER"), EnvAuthPass: os.Getenv("AUTH_PASS"),
-		Desktop: opt.Desktop,
-		PCMode:  opt.PCMode || opt.Desktop, // 桌面打包天然是 PC：没有公网回调
-		Origin:  opt.Origin,
+		Desktop:      opt.Desktop,
+		PCMode:       opt.PCMode || opt.Desktop, // 桌面打包天然是 PC：没有公网回调
+		Origin:       opt.Origin,
 		DesktopToken: opt.DesktopToken,
-		LogPath: opt.desktopLogPath, // 日志模块 zip 下载用；服务模式为空（日志在 stdout）
+		LogPath:      opt.desktopLogPath, // 日志模块 zip 下载用；服务模式为空（日志在 stdout）
 	}
 	// 退出善后：先停轮询（不再产生新抓取/播报），再停直播弹幕（不再用浏览器窗），
 	// 最后销毁浏览器窗口（含隐藏工作窗——它们不关，mygo 的「最后一个窗口关闭」
@@ -263,8 +263,13 @@ const desktopStartPort = 7991
 
 // listenDesktop 绑定 127.0.0.1，端口从 desktopStartPort 起找，被占用就 +1 换下一个。
 func listenDesktop() (net.Listener, error) {
+	return listenFrom(desktopStartPort, 64)
+}
+
+// listenFrom 从 start 起依次尝试 n 个端口（轻量版用自己的起始端口，避免与完整版撞车）。
+func listenFrom(start, n int) (net.Listener, error) {
 	var err error
-	for port := desktopStartPort; port < desktopStartPort+64; port++ {
+	for port := start; port < start+n; port++ {
 		var ln net.Listener
 		ln, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 		if err == nil {

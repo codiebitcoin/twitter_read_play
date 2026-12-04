@@ -8,10 +8,28 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// runWindow 打开 MyGo 桌面窗口加载本机服务，阻塞到应用退出。
+// windowSpec 主窗口标题与尺寸（完整版与轻量版共用 runWindowAs）。
+type windowSpec struct {
+	Title     string
+	Width     int
+	Height    int
+	MinWidth  int
+	MinHeight int
+	StateKey  string
+}
+
+// runWindow 打开完整版主窗口。
+func runWindow(opt Options, baseURL string, drv *mygoDriver, shutdown func()) error {
+	return runWindowAs(opt, baseURL, drv, shutdown, windowSpec{
+		Title: "Twitter Read Play", Width: 1280, Height: 840, MinWidth: 960, MinHeight: 600,
+		StateKey: "main", // 记住窗口位置与大小
+	})
+}
+
+// runWindowAs 打开 MyGo 桌面窗口加载本机服务，阻塞到应用退出。
 // 页面通过 HTTP 与同一进程内的 API 通信，前端零改动（与 Docker 模式完全一致）。
 // shutdown 是退出善后（停轮询/直播/浏览器窗，见 Build），退出路径都会触发它。
-func runWindow(opt Options, baseURL string, drv *mygoDriver, shutdown func()) error {
+func runWindowAs(opt Options, baseURL string, drv *mygoDriver, shutdown func(), spec windowSpec) error {
 	// 菜单退出 / 信号（SIGINT/SIGTERM）等不经过主窗口 OnClosed 的路径，也要善后。
 	// 善后异步跑：Quit 之后主进程很快退出，不能反过来卡住退出链路。
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { go shutdown() })
@@ -24,13 +42,13 @@ func runWindow(opt Options, baseURL string, drv *mygoDriver, shutdown func()) er
 		}
 		log.Printf("[webview] 打开主窗口: %s", baseURL)
 		win := mygo.NewWindow(mygo.WindowOptions{
-			Title:     fmt.Sprintf("Twitter Read Play %s", ver),
+			Title:     fmt.Sprintf("%s %s", spec.Title, ver),
 			URL:       baseURL,
-			Width:     1280,
-			Height:    840,
-			MinWidth:  960,
-			MinHeight: 600,
-			StateKey:  "main", // 记住窗口位置与大小
+			Width:     spec.Width,
+			Height:    spec.Height,
+			MinWidth:  spec.MinWidth,
+			MinHeight: spec.MinHeight,
+			StateKey:  spec.StateKey,
 		})
 		if win == nil {
 			log.Printf("[webview] 主窗口创建失败（WebView2 环境不可用？）")
@@ -67,7 +85,7 @@ func runWindow(opt Options, baseURL string, drv *mygoDriver, shutdown func()) er
 					h = 780
 				}
 				return &mygo.WindowOptions{
-					Title:  "Twitter Read Play",
+					Title:  spec.Title,
 					Width:  w,
 					Height: h,
 					Parent: win,

@@ -1,0 +1,166 @@
+/* 轻量版样式：沿用 codie-music-player 的深色 tokens（黑底 / 红色强调 / 细边框）。 */
+:root {
+  color-scheme: dark;
+  --bg: #121214;
+  --card: #1b1b1e;
+  --text: #f2f2f3;
+  --muted: #9a9aa2;
+  --faint: #6c6c74;
+  --accent: #e23d4a;
+  --ok: #55c27a;
+  --warn: #e0a43c;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.06);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+a { color: var(--accent); }
+
+.app { min-height: 100%; display: flex; flex-direction: column; }
+
+.top {
+  display: flex; align-items: center; gap: 12px;
+  padding: 18px 28px; border-bottom: 1px solid var(--hairline);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.2px; }
+.brand .mark {
+  width: 30px; height: 30px; border-radius: 9px; background: var(--accent);
+  display: grid; place-items: center; font-size: 16px; color: #fff;
+}
+.brand-name { font-size: 15px; }
+.light { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); border: 1px solid var(--hairline); padding: 2px 6px; border-radius: 999px; }
+.lang {
+  margin-left: auto; background: var(--hover); border: 1px solid var(--hairline);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px;
+}
+
+.main { flex: 1; width: 100%; max-width: 820px; margin: 0 auto; padding: 34px 24px 48px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--hairline);
+  border-radius: 18px; padding: 26px 26px 20px;
+}
+.hero-title { font-size: 26px; line-height: 1.25; letter-spacing: -0.5px; margin: 0 0 8px; }
+.hero-sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+
+.handle-row { display: flex; align-items: center; gap: 4px; background: #0d0d0f; border: 1px solid var(--hairline); border-radius: 12px; padding: 0 14px; }
+.handle-row .at { color: var(--faint); font-size: 18px; }
+.input { background: transparent; border: 0; outline: none; }
+.handle-input { flex: 1; padding: 14px 4px; font-size: 17px; }
+
+.actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.btn {
+  background: var(--hover); border-radius: 10px; padding: 10px 18px; font-size: 14px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.1); }
+.btn.accent { background: var(--accent); color: #fff; font-weight: 600; }
+.btn.accent:hover { background: #ee4a57; }
+.btn.ghost { background: transparent; border: 1px solid var(--hairline); color: var(--muted); }
+.btn.mini { padding: 6px 12px; font-size: 12.5px; }
+.btn.link { background: none; color: var(--muted); text-decoration: underline; padding: 4px 2px; font-size: 12.5px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; border: 1px solid var(--hairline); color: var(--muted); }
+.badge.ok { color: var(--ok); border-color: rgba(85, 194, 122, 0.35); }
+.badge.warn { color: var(--warn); border-color: rgba(224, 164, 60, 0.35); }
+.badge.bad { color: var(--accent); border-color: rgba(226, 61, 74, 0.4); }
+.badge.accent { color: var(--accent); border-color: rgba(226, 61, 74, 0.45); }
+.badge.mut { color: var(--muted); }
+.small { font-size: 12px; }
+.muted { color: var(--muted); }
+.hint { color: var(--faint); font-size: 12px; margin: 18px 0 0; line-height: 1.6; }
+.error { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(226, 61, 74, 0.1); border: 1px solid rgba(226, 61, 74, 0.3); color: #ff8a92; font-size: 13px; line-height: 1.5; }
+.empty { color: var(--muted); text-align: center; padding: 30px 0; }
+
+.wait { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px dashed var(--hairline); border-radius: 12px; }
+.wait-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  border: 2px solid rgba(255, 255, 255, 0.15); border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+.small-spin { width: 12px; height: 12px; border-width: 1.5px; margin-left: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.device-strip {
+  display: flex; align-items: center; gap: 8px; margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid var(--hairline); font-size: 13px;
+}
+.spacer { flex: 1; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(85, 194, 122, 0.15); }
+.dot.warn { background: var(--warn); }
+.device-name { color: var(--muted); }
+
+.device-panel { margin-top: 14px; padding: 16px; border-radius: 12px; background: #141416; border: 1px solid var(--hairline); }
+.panel-title { font-size: 13.5px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; }
+.devices { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.device-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  text-align: left; padding: 10px 12px; border-radius: 9px; background: var(--hover);
+}
+.device-item:hover { background: rgba(255, 255, 255, 0.1); }
+.manual-title { margin-top: 16px; margin-bottom: 8px; }
+.manual-row { display: flex; gap: 8px; align-items: center; }
+.manual-input {
+  flex: 1; min-width: 0; background: #0d0d0f; border: 1px solid var(--hairline);
+  border-radius: 9px; padding: 10px 12px; font-size: 13.5px;
+}
+.manual-input:focus { border-color: rgba(226, 61, 74, 0.5); }
+.pair-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.code-input {
+  width: 160px; background: #0d0d0f; border: 1px solid var(--hairline);
+  border-radius: 9px; padding: 10px 12px; letter-spacing: 6px; font-size: 16px; text-align: center;
+}
+.code-input::placeholder { letter-spacing: normal; color: var(--faint); }
+.row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---- 播放页 ---- */
+.player-wrap { display: flex; flex-direction: column; gap: 18px; }
+.now { padding: 22px 24px; }
+.now-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.now-text { font-size: 20px; line-height: 1.5; margin: 18px 0 8px; white-space: pre-wrap; word-break: break-word; }
+.now-link { font-size: 11.5px; color: var(--faint); word-break: break-all; text-decoration: none; }
+.now-link:hover { color: var(--accent); }
+
+/* 引用 / 转推内容：现在播报卡与列表里都要展示（和朗读文本一致）。 */
+.quote-box {
+  margin-top: 12px; padding: 10px 14px;
+  border-left: 3px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03); border-radius: 8px;
+}
+.quote-who { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+.quote-what { font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.quote-line {
+  display: block; margin-top: 6px; padding-left: 10px;
+  border-left: 2px solid var(--hairline); color: var(--faint);
+  font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+}
+.quote-line b { color: var(--muted); font-weight: 600; }
+.tweets li.on .quote-line { color: var(--muted); border-left-color: rgba(255, 255, 255, 0.18); }
+.progress { height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); margin-top: 16px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.35s ease; }
+
+.tweets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.tweets li {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
+  padding: 11px 12px; border-radius: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.55;
+}
+.tweets li .n { color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; font-size: 12px; padding-top: 2px; }
+.tweets li .txt { white-space: pre-wrap; word-break: break-word; }
+.tweets li:hover { background: var(--hover); }
+.tweets li.done { opacity: 0.55; }
+.tweets li.on { background: rgba(226, 61, 74, 0.1); color: var(--text); }
+.tweets li.on .n { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .main { padding: 22px 14px 32px; }
+  .card { padding: 20px 18px 16px; border-radius: 14px; }
+  .hero-title { font-size: 22px; }
+  .now-text { font-size: 17px; }
+}

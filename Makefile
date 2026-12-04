@@ -1,7 +1,7 @@
 MYGO_VERSION := v0.9.0
 MYGO := go run github.com/egoist/mygo/cmd/mygo@$(MYGO_VERSION)
 
-.PHONY: build front build-go run build-docker desktop-windows desktop-linux desktop-appimage desktop-mac desktop desktop-run
+.PHONY: build front build-go run build-docker desktop-windows desktop-linux desktop-appimage desktop-mac desktop desktop-run front-light build-light desktop-light desktop-light-mac
 
 # 前端：React (front/) → Vite 构建产物 front/dist，由 go:embed all:front/dist 嵌入二进制
 front:
@@ -52,6 +52,30 @@ desktop-mac: front
 # 本机当前平台直接跑桌面窗口（开发调试）
 desktop-run: build-go
 	./dist/twitter_read_play -desktop -data ./data
+
+# ---- 轻量版（light/：独立 main + 独立 mygo 项目根）----
+# 默认不参与正式发版（release.yml 不构建它）；需要安装包时手动跑下面这些目标
+# 或触发 Actions 里的「Release Light」。
+front-light:
+	cd light/front && npm ci || npm ci --legacy-peer-deps
+	cd light/front && npm run build
+
+# 本地单二进制（不做安装包）
+build-light: front-light
+	go build -o dist/twitter-read-play-light ./light
+
+# 三平台安装包（产物在 light/build/，与完整版 build/ 隔离）
+desktop-light: front-light
+	$(MYGO) build light -platform windows/amd64,linux/amd64,darwin/universal -o build
+	sh scripts/make-appimage.sh light/build/linux-amd64 light/build/twitter-read-play-light-x86_64.AppImage
+	VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
+	tar -czf "light/build/Twitter Read Play Light.app.tar.gz" -C light/build/darwin-universal "Twitter Read Play Light.app"
+	@echo "轻量版产物见 light/build/"
+
+# 只在 Mac 上打 .app + dmg
+desktop-light-mac: front-light
+	$(MYGO) build light -platform darwin/universal -o build
+	VOLNAME="Twitter Read Play Light" sh scripts/make-dmg.sh "light/build/darwin-universal/Twitter Read Play Light.app" "light/build/Twitter Read Play Light.dmg"
 
 # 一次产出三平台（任意一台机器即可交叉编译；dmg 用 genisoimage 生成）
 desktop: front

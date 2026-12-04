@@ -61,6 +61,12 @@ func (a *FeedAdapter) TestFeed(ctx context.Context, ch source.Channel, t source.
 	return source.Probe{OK: true, Count: len(tweets), Milliseconds: ms, Detail: fmt.Sprintf("%d 条 · %dms", len(tweets), ms)}, nil
 }
 
+// FetchXUser 用已登录的内置浏览器抓取某个 X 用户主页的推文。
+// 轻量版（twitter-read-play-light）直接调用，不经渠道 / 角色解析；仍需桌面模式的内置浏览器。
+func (m *Manager) FetchXUser(ctx context.Context, username string, count int) ([]model.Tweet, error) {
+	return (&browserFeedWorker{mgr: m, provider: ProviderX}).fetchX(ctx, username, count)
+}
+
 type browserFeedWorker struct {
 	mgr      *Manager
 	provider Provider
